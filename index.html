@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 Reality Audit | Ultimate Edition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600&family=Space+Grotesk:wght@300;700;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- DESIGN SYSTEM --- */
+        :root {
+            /* Dark Mode */
+            --bg-body: #050505;
+            --bg-panel: #0a0a0a;
+            --text-primary: #ffffff;
+            --text-secondary: #888888;
+            --border: rgba(255, 255, 255, 0.1);
+            --border-hover: rgba(255, 255, 255, 0.3);
+            
+            /* Premium Accents */
+            --accent-red: #ff3333;
+            --accent-green: #00ff88;
+            --accent-orange: #ffaa00;
+            --accent-blue: #00f2ff;
+            --accent-purple: #6366f1;
+            
+            /* UI */
+            --cursor: #ffffff;
+            --shadow: 0 20px 50px rgba(0,0,0,0.6);
+            --bg-opacity: 0.4; 
+        }
+
+        [data-theme="light"] {
+            /* Light Mode - Adjusted for better visibility */
+            --bg-body: #eef0f4;
+            --bg-panel: #ffffff;
+            --text-primary: #111111;
+            --text-secondary: #555555;
+            --border: rgba(0, 0, 0, 0.1);
+            --border-hover: rgba(0, 0, 0, 0.3);
+            --cursor: #000000;
+            --shadow: 0 20px 40px rgba(0,0,0,0.1);
+            --bg-opacity: 0.25; /* Increased opacity for visibility */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            font-family: 'Manrope', sans-serif;
+            cursor: none;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, button, .tag, .score-display, .label, .lang-opt, .nav-center {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* --- CURSOR --- */
+        .cursor-dot {
+            width: 6px; height: 6px; background: var(--cursor);
+            border-radius: 50%; position: fixed; pointer-events: none; z-index: 10000;
+        }
+        .cursor-ring {
+            width: 30px; height: 30px; border: 1px solid var(--cursor);
+            border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998;
+            transition: transform 0.1s, opacity 0.2s; opacity: 0.5;
+        }
+
+        /* --- BACKGROUNDS --- */
+        .bg-image {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background-size: cover; background-position: center; 
+            opacity: var(--bg-opacity); pointer-events: none; transition: opacity 0.5s;
+        }
+        /* Welcome Section - Fireworks */
+        #welcome-section .bg-image { background-image: url('https://images.unsplash.com/photo-1467810563316-b5476525c0f9?q=80&w=2069'); }
+        /* Title Section - New Party/Celebration Image */
+        #title-section .bg-image { background-image: url('https://images.unsplash.com/photo-1514525253161-7a46d19cd819?q=80&w=2074'); }
+
+        /* Light Mode Filter - Adjusted for visibility */
+        [data-theme="light"] .bg-image { filter: grayscale(30%) brightness(1.1); } 
+        [data-theme="dark"] .bg-image { filter: grayscale(40%); }
+
+        /* --- FIREWORKS --- */
+        .fireworks-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 6000; overflow: hidden;
+        }
+        .firework { position: absolute; width: 5px; height: 5px; border-radius: 50%; animation: firework-rise 1.5s ease-out forwards; }
+        .particle { position: absolute; width: 4px; height: 4px; border-radius: 50%; animation: explode 1s ease-out forwards; }
+        @keyframes firework-rise { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-400px) scale(0); opacity: 0; } }
+        @keyframes explode { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } }
+
+        /* --- NAV --- */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 40px; position: fixed; width: 100%; top: 0; z-index: 5500;
+            background: rgba(var(--bg-body), 0.5); backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--border); transition: all 0.3s ease;
+        }
+        
+        .logo { font-family: 'Dancing Script', cursive; font-size: 2rem; color: var(--text-primary); font-weight: 700; }
+        
+        .nav-center {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            font-size: 0.9rem; letter-spacing: 4px; font-weight: 700; 
+            text-transform: uppercase; color: var(--text-secondary);
+            animation: fadeIn 2s ease;
+        }
+
+        .controls { display: flex; gap: 15px; align-items: center; }
+        
+        .theme-btn {
+            background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-primary);
+            width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.3s;
+        }
+        .theme-btn:hover { border-color: var(--border-hover); transform: rotate(15deg); }
+
+        .lang-switch { display: flex; border: 1px solid var(--border); padding: 4px; border-radius: 30px; background: var(--bg-panel); }
+        .lang-opt {
+            background: transparent; border: none; color: var(--text-secondary); padding: 8px 20px;
+            font-weight: 700; cursor: pointer; border-radius: 20px; transition: 0.3s; font-size: 0.85rem;
+        }
+        .lang-opt.active { background: var(--text-primary); color: var(--bg-body); }
+        .lang-opt:hover:not(.active) { color: var(--text-primary); }
+
+        /* --- SECTIONS --- */
+        .section {
+            min-height: 100vh; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; text-align: center;
+            padding: 80px 20px; position: relative;
+        }
+
+        /* PREMIUM GRADIENT TEXT */
+        .welcome-year {
+            font-size: clamp(6rem, 20vw, 15rem); font-weight: 900; line-height: 0.9; margin: 0;
+            background: linear-gradient(135deg, #ffffff 0%, #a5b4fc 50%, #6366f1 100%);
+            background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -5px; animation: glow 4s ease-in-out infinite;
+            filter: drop-shadow(0 0 20px rgba(99, 102, 241, 0.4));
+        }
+        
+        .welcome-subtitle {
+            font-size: clamp(1.2rem, 3vw, 2rem); margin-top: 20px; color: var(--text-primary);
+            font-weight: 300; letter-spacing: 4px; text-transform: uppercase;
+        }
+        
+        .scroll-indicator {
+            position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            animation: bounce 2s infinite; cursor: pointer; color: var(--text-primary);
+        }
+
+        .intro-title {
+            font-size: clamp(3rem, 10vw, 7rem); margin: 0; line-height: 0.95;
+            text-transform: uppercase; font-weight: 900; letter-spacing: -2px;
+            animation: slideUp 1s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+        
+        .input-wrapper {
+            width: 100%; max-width: 750px; margin-top: 60px;
+            display: flex; border: 1px solid var(--border); background: var(--bg-panel);
+            transition: 0.3s; position: relative; border-radius: 4px; overflow: hidden;
+        }
+        .input-wrapper:hover, .input-wrapper:focus-within { border-color: var(--border-hover); box-shadow: var(--shadow); }
+        
+        input {
+            flex: 1; padding: 25px 30px; background: transparent; border: none;
+            color: var(--text-primary); font-size: 1.2rem; font-family: 'Manrope', sans-serif; outline: none;
+        }
+        
+        #auditBtn {
+            padding: 0 45px; background: var(--text-primary); color: var(--bg-body);
+            border: none; font-weight: 800; letter-spacing: 1.5px; cursor: pointer;
+            text-transform: uppercase; transition: 0.3s;
+        }
+        #auditBtn:hover { transform: scale(1.05); background: var(--accent-blue); color: #000; }
+
+        /* --- RESULTS --- */
+        #results { display: none; padding: 100px 20px; width: 100%; max-width: 1300px; margin: 0 auto; }
+        
+        .bento-grid {
+            display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; margin-bottom: 100px;
+        }
+        
+        .card {
+            background: var(--bg-panel); border: 1px solid var(--border);
+            padding: 45px; display: flex; flex-direction: column; justify-content: center;
+            transition: 0.3s; position: relative; overflow: hidden; opacity: 0;
+            animation: cardFadeIn 0.6s ease forwards;
+        }
+        .card:hover { border-color: var(--border-hover); transform: translateY(-5px); box-shadow: var(--shadow); }
+        
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card:nth-child(4) { animation-delay: 0.4s; }
+        .card:nth-child(5) { animation-delay: 0.5s; }
+        .card:nth-child(6) { animation-delay: 0.6s; }
+        .card:nth-child(7) { animation-delay: 0.7s; }
+
+        .score-card { grid-column: 1 / -1; text-align: center; padding: 70px 30px; }
+        .score-display {
+            font-size: clamp(6rem, 15vw, 11rem); line-height: 1; font-weight: 900;
+            color: var(--text-primary); animation: countUp 1.5s ease;
+        }
+        .meter-track {
+            width: 100%; max-width: 650px; height: 12px; background: var(--border);
+            margin: 40px auto; border-radius: 20px; overflow: hidden;
+        }
+        .meter-fill {
+            height: 100%; width: 0%; background: var(--text-primary);
+            transition: width 1.8s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 30px currentColor;
+        }
+        
+        .verdict-tag {
+            display: inline-block; padding: 12px 30px; border: 2px solid var(--text-primary);
+            margin-top: 25px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+        }
+
+        /* Roast Card (Short One-Liner) */
+        .roast-card {
+            grid-column: 1 / -1; border: 2px solid var(--border);
+            background: rgba(255, 255, 255, 0.02); text-align: center; display: none;
+        }
+        .roast-text { font-size: 1.5rem; font-weight: 700; color: var(--text-primary); margin-top: 15px; }
+
+        /* Extended Roast Paragraph Card */
+        .extended-roast-card {
+            grid-column: 1 / -1;
+            background: rgba(255, 59, 92, 0.05);
+            border: 1px solid var(--accent-red);
+        }
+        .extended-roast-text {
+            font-size: 1.2rem; line-height: 1.8; color: var(--text-primary); font-style: italic;
+        }
+
+        .label {
+            font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;
+            letter-spacing: 2.5px; margin-bottom: 20px; font-weight: 700; display: block;
+        }
+        .analysis-text { font-size: 1.1rem; line-height: 1.7; color: var(--text-primary); }
+
+        .meme-card { grid-row: span 2; padding: 0; overflow: hidden; background: #000; min-height: 450px; }
+        .meme-card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transition: 0.5s; }
+        .meme-card:hover img { opacity: 1; transform: scale(1.05); }
+
+        /* --- FOOTER --- */
+        footer {
+            border-top: 1px solid var(--border); padding: 60px 30px; text-align: center;
+            background: var(--bg-panel); color: var(--text-secondary);
+        }
+        .socials { display: flex; justify-content: center; gap: 25px; margin-bottom: 25px; }
+        .socials a {
+            color: var(--text-primary); font-size: 1.4rem; transition: 0.3s;
+            width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;
+            border: 1px solid var(--border); border-radius: 50%;
+        }
+        .socials a:hover { color: var(--accent-blue); border-color: var(--accent-blue); transform: translateY(-3px); }
+
+        /* --- LOADER --- */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-body); z-index: 5000; display: none;
+            flex-direction: column; justify-content: center; align-items: center;
+        }
+        .skull-icon { font-size: 4.5rem; margin-bottom: 25px; animation: spin 2s infinite linear; }
+        #loaderText { letter-spacing: 3px; font-size: 1rem; color: var(--text-secondary); font-weight: 600; }
+
+        /* --- SHAME SCREEN --- */
+        #shame-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; color: red; z-index: 10001; display: none;
+            flex-direction: column; justify-content: center; align-items: center; text-align: center;
+        }
+        #shame-screen h1 { font-size: clamp(4rem, 10vw, 6rem); animation: shake 0.5s infinite; }
+        #shame-screen img { max-width: 90%; width: 350px; border: 5px solid red; margin-top: 20px; }
+
+        /* Animations */
+        @keyframes slideUp { from { opacity: 0; transform: translateY(60px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes cardFadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px) rotate(-2deg); } 75% { transform: translateX(8px) rotate(2deg); } }
+        @keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-10px); } }
+        @keyframes glow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.3); } }
+        @keyframes countUp { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (max-width: 768px) {
+            .bento-grid { grid-template-columns: 1fr; }
+            .score-display { font-size: clamp(4rem, 15vw, 6rem); }
+            .meme-card { min-height: 300px; grid-row: span 1; }
+            nav { padding: 15px 20px; }
+            .nav-center { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="snd-welcome" src="https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3" preload="auto"></audio>
+    <audio id="snd-click" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+    <audio id="snd-hover" src="https://assets.mixkit.co/active_storage/sfx/2572/2572-preview.mp3" preload="auto"></audio>
+    <audio id="snd-analyze" src="https://assets.mixkit.co/active_storage/sfx/2044/2044-preview.mp3" preload="auto" loop></audio>
+    <audio id="snd-fail" src="https://assets.mixkit.co/active_storage/sfx/2018/2018-preview.mp3" preload="auto"></audio>
+    <audio id="snd-success" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3" preload="auto"></audio>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-ring"></div>
+    <div class="fireworks-container" id="fireworksContainer"></div>
+
+    <div id="shame-screen">
+        <h1 style="margin: 0;">3 STRIKES!</h1>
+        <p style="color: white; font-size: 1.5rem;">YOU ARE OFFICIALLY DELUSIONAL.</p>
+        <img src="https://media.giphy.com/media/l1Ku3NQn1BKM80skU/giphy.gif" alt="Shame">
+        <button onclick="location.reload()" style="margin-top: 30px; padding: 15px 30px; background: red; border: none; font-weight: bold; cursor: pointer; color: white; font-family: 'Space Grotesk';">TRY AGAIN (IF YOU DARE)</button>
+    </div>
+
+    <nav>
+        <div class="logo">AP</div>
+        <div class="nav-center" id="navCenterText">WELCOME 2026</div>
+        <div class="controls">
+            <button class="theme-btn" onclick="toggleTheme()"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+            <div class="lang-switch">
+                <button class="lang-opt active" id="btn-en" onclick="setLang('en')">EN</button>
+                <button class="lang-opt" id="btn-hi" onclick="setLang('hi')">HI</button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="section welcome-section" id="welcome-section">
+        <div class="bg-image"></div>
+        <h1 class="welcome-year" id="welcomeYear">2026</h1>
+        <p class="welcome-subtitle" id="welcomeSubtitle">NEW YEAR. NEW DELUSIONS.</p>
+        <div class="scroll-indicator" onclick="document.querySelector('.audit-section').scrollIntoView({behavior: 'smooth'})">
+            <span id="scrollText">SCROLL DOWN</span>
+            <i class="fa-solid fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <section class="section audit-section" id="title-section">
+        <div class="bg-image"></div>
+        <h1 class="intro-title" id="titleMain">2026<br>REALITY<br>CHECK</h1>
+        <p class="intro-sub" id="subMain">Stop lying to yourself.</p>
+        
+        <div class="input-wrapper">
+            <input type="text" id="goalInput" placeholder="I will become a billionaire by March...">
+            <button id="auditBtn">AUDIT</button>
+        </div>
+    </section>
+
+    <div id="loader">
+        <i class="fa-solid fa-skull skull-icon"></i>
+        <p id="loaderText">CALCULATING DELUSION...</p>
+    </div>
+
+    <div id="results">
+        <div class="bento-grid">
+            
+            <div class="card score-card">
+                <div class="label" style="justify-content: center;">ACHIEVABILITY SCORE</div>
+                <div class="score-display" id="scoreValue">0</div>
+                <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+                <div class="verdict-tag" id="verdictTag">-</div>
+            </div>
+
+            <div class="card roast-card" id="roastCard">
+                <div class="label" id="roastLabel" style="font-size: 1rem;"><i class="fa-solid fa-fire"></i> REALITY CHECK</div>
+                <p class="roast-text" id="roastText"></p>
+            </div>
+
+            <div class="card">
+                <span class="label">THE REALITY (WHY?)</span>
+                <p class="analysis-text" id="whyText">...</p>
+            </div>
+
+            <div class="card meme-card">
+                <img id="memeImg" src="" alt="Meme" onerror="this.src='https://media.giphy.com/media/l4FATJpd4LWgeruTK/giphy.gif'">
+            </div>
+
+            <div class="card">
+                <span class="label">THE STRATEGY (HOW?)</span>
+                <p class="analysis-text" id="howText">...</p>
+            </div>
+
+            <div class="card">
+                <span class="label">THE OUTCOME (WHAT?)</span>
+                <p class="analysis-text" id="whatText">...</p>
+            </div>
+
+            <div class="card extended-roast-card">
+                <span class="label" style="color: var(--accent-red);">THE FINAL VERDICT (A PERSONAL ATTACK)</span>
+                <p class="extended-roast-text" id="extendedRoastText">...</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="socials">
+            <a href="mailto:2025eb1100270@bitspilani-digital.edu" title="BITS Email"><i class="fa-solid fa-envelope"></i></a>
+            <a href="https://www.linkedin.com/in/ariyan-pal-590b0b321/" target="_blank" title="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+            <a href="https://github.com/AriyanPal08" target="_blank" title="GitHub"><i class="fa-brands fa-github"></i></a>
+        </div>
+        <p>&copy; 2026 Ariyan Pal. Built purely to win gifts. Please don't let my delusions be in vain.</p>
+    </footer>
+
+    <script>
+        // --- 0. AUDIO SYSTEM ---
+        const sounds = {
+            welcome: document.getElementById('snd-welcome'),
+            click: document.getElementById('snd-click'),
+            hover: document.getElementById('snd-hover'),
+            analyze: document.getElementById('snd-analyze'),
+            fail: document.getElementById('snd-fail'),
+            success: document.getElementById('snd-success')
+        };
+
+        // Set volumes
+        Object.values(sounds).forEach(s => s.volume = 0.4);
+        sounds.analyze.volume = 0.2; // Lower volume for loop
+
+        // Play welcome sound on first interaction to bypass browser autoplay policies
+        document.addEventListener('click', () => {
+            sounds.welcome.play().catch(() => {});
+        }, { once: true });
+
+        // Add click & hover sounds to interactive elements
+        document.querySelectorAll('button, input, a, .card').forEach(el => {
+            el.addEventListener('click', () => sounds.click.currentTime = 0 || sounds.click.play());
+            el.addEventListener('mouseenter', () => sounds.hover.currentTime = 0 || sounds.hover.play());
+        });
+
+        // --- 1. CONFIG & STATE ---
+        let lang = 'en';
+        let delusionCount = parseInt(localStorage.getItem('delusionCount')) || 0;
+
+        // --- 2. FIXED HINDI MEME LIBRARY (Using Static Images for Reliability) ---
+        const memes = {
+            en: {
+                low: [
+                    "https://media.giphy.com/media/x0npYExCGOZeo/giphy.gif",
+                    "https://media.giphy.com/media/dC9DTdqNkR9ZnXJuu0/giphy.gif",
+                    "https://media.giphy.com/media/jUwpNzg9IcyrK/giphy.gif"
+                ],
+                mid: [
+                    "https://media.giphy.com/media/l4FATJpd4LWgeruTK/giphy.gif",
+                    "https://media.giphy.com/media/l3q2K5jinAlChoCLS/giphy.gif"
+                ],
+                high: [
+                    "https://media.giphy.com/media/3o7abKhOpuMcmLjdcI/giphy.gif",
+                    "https://media.giphy.com/media/nxx6ne2fqghTIqq2Y3/giphy.gif"
+                ]
+            },
+            hi: {
+                low: [ // Hinglish Delusional
+                    "https://i.imgflip.com/26d824.jpg", // Tumse Na Ho Payega
+                    "https://i.imgflip.com/23577d.jpg", // Seh Lenge Thoda
+                    "https://i.imgflip.com/39t06v.jpg" // Ye Bik Gayi Hai
+                ],
+                mid: [ // Hinglish Optimistic
+                    "https://i.imgflip.com/1h7in3.jpg", // Control Uday
+                    "https://i.imgflip.com/2t6yl3.jpg" // Chilla Chilla Ke
+                ],
+                high: [ // Hinglish Achievable
+                    "https://i.imgflip.com/49z529.jpg", // Paisa Hi Paisa Hoga
+                    "https://i.imgflip.com/5c98a3.jpg" // Jalwa Hai Humara
+                ]
+            }
+        };
+
+        function getMeme(cat) {
+            // Fallback safety
+            if (!memes[lang] || !memes[lang][cat]) return "https://media.giphy.com/media/l4FATJpd4LWgeruTK/giphy.gif";
+            const arr = memes[lang][cat];
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // --- 3. INTENSE FIREWORKS ---
+        function createFirework() {
+            const container = document.getElementById('fireworksContainer');
+            const colors = ['#ff3b5c', '#00ffa3', '#ffb800', '#b794f6', '#00d4ff', '#ffffff'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            
+            const firework = document.createElement('div');
+            firework.className = 'firework';
+            firework.style.left = Math.random() * 100 + '%';
+            firework.style.bottom = '0';
+            firework.style.backgroundColor = color;
+            container.appendChild(firework);
+            
+            setTimeout(() => {
+                const explosionY = Math.random() * 50 + 40; 
+                firework.style.bottom = explosionY + '%';
+                setTimeout(() => {
+                    for(let i=0; i<30; i++) { 
+                        const particle = document.createElement('div');
+                        particle.className = 'particle';
+                        particle.style.backgroundColor = color;
+                        particle.style.left = firework.style.left;
+                        particle.style.bottom = explosionY + '%';
+                        const angle = (Math.PI * 2 * i) / 30;
+                        const velocity = 60 + Math.random() * 60;
+                        particle.style.setProperty('--tx', Math.cos(angle) * velocity + 'px');
+                        particle.style.setProperty('--ty', Math.sin(angle) * velocity + 'px');
+                        container.appendChild(particle);
+                        setTimeout(() => particle.remove(), 1000);
+                    }
+                    firework.remove();
+                }, 800);
+            }, 50);
+        }
+        setInterval(createFirework, 800); 
+
+        // --- 4. UI LOGIC ---
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.setAttribute('data-theme', 'light');
+                icon.className = 'fa-solid fa-sun';
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                icon.className = 'fa-solid fa-moon';
+            }
+        }
+
+        function setLang(l) {
+            lang = l;
+            document.querySelectorAll('.lang-opt').forEach(b => b.classList.remove('active'));
+            document.getElementById(`btn-${l}`).classList.add('active');
+
+            // Toggle Text Content
+            if(l === 'hi') {
+                document.getElementById('navCenterText').innerText = "SWAGAT HAI 2026";
+                document.getElementById('welcomeYear').innerText = "2026";
+                document.getElementById('welcomeSubtitle').innerText = "NAYA SAAL. NAYE SAPNE.";
+                document.getElementById('scrollText').innerText = "NEECHE SCROLL KARO";
+                document.getElementById('titleMain').innerHTML = "2026<br>SACH<br>BOLO";
+                document.getElementById('subMain').innerText = "Khud se jhoot bolna band karo.";
+                document.getElementById('goalInput').placeholder = "Jaise: Main kal se gym jaunga...";
+                document.getElementById('auditBtn').innerText = "CHECK KARO";
+                document.getElementById('loaderText').innerText = "KUNDALI NIKAAL RAHA HU...";
+            } else {
+                document.getElementById('navCenterText').innerText = "WELCOME 2026";
+                document.getElementById('welcomeYear').innerText = "2026";
+                document.getElementById('welcomeSubtitle').innerText = "NEW YEAR. NEW DELUSIONS.";
+                document.getElementById('scrollText').innerText = "SCROLL DOWN";
+                document.getElementById('titleMain').innerHTML = "2026<br>REALITY<br>CHECK";
+                document.getElementById('subMain').innerText = "Stop lying to yourself.";
+                document.getElementById('goalInput').placeholder = "I will become a billionaire by March...";
+                document.getElementById('auditBtn').innerText = "AUDIT";
+                document.getElementById('loaderText').innerText = "CALCULATING DELUSION...";
+            }
+        }
+
+        // --- 5. CORE ENGINE ---
+        const quotes = {
+            en: ["Consulting past failures...", "Calculating probability...", "Laughing at your ambition...", "Checking miracles stock..."],
+            hi: ["Purane paap check kar rahe hain...", "Tumse na ho payega...", "Sach kadva hota hai...", "Miracle dhoond rahe hain..."]
+        };
+
+        document.getElementById('auditBtn').addEventListener('click', async () => {
+            const goal = document.getElementById('goalInput').value;
+            if(!goal) { alert("Please enter a resolution first!"); return; }
+
+            // Show Loader & Play Sound
+            const loader = document.getElementById('loader');
+            const quoteText = document.getElementById('loaderText');
+            loader.style.display = 'flex';
+            document.getElementById('results').style.display = 'none';
+            sounds.analyze.play();
+
+            const currentQuotes = quotes[lang];
+            let qIdx = 0;
+            const interval = setInterval(() => {
+                quoteText.innerText = currentQuotes[qIdx % currentQuotes.length];
+                qIdx++;
+            }, 1500);
+
+            try {
+                // *** PROMPT ENGINEERING WITH NEW ROAST PARAGRAPH ***
+                let prompt = "";
+                if(lang === 'hi') {
+                    prompt = `Role: Funny Indian Friend (Hinglish). Task: Roast resolution "${goal}".
+                    IMPORTANT: Output MUST be separated by '|'.
+                    Format: Score(0-100)|Category(BAKWAAS/THIK HAI/BADIYA)|Why(Hinglish)|How(Hinglish)|What(Hinglish)|Roast(One-liner)|ExtendedRoastParagraph(A full, funny paragraph roasting them in Hinglish)`;
+                } else {
+                    prompt = `Role: Brutal Roast Master. Task: Roast resolution "${goal}".
+                    IMPORTANT: Output MUST be separated by '|'.
+                    Format: Score(0-100)|Category(DELUSIONAL/OPTIMISTIC/ACHIEVABLE)|Why(Brutal)|How(Sarcastic)|What(Outcome)|Roast(Savage one-liner)|ExtendedRoastParagraph(A full, savage paragraph roasting their life choices)`;
+                }
+
+                const response = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}?model=openai`);
+                const text = await response.text();
+                clearInterval(interval);
+                sounds.analyze.pause();
+                sounds.analyze.currentTime = 0;
+
+                const parts = text.split('|');
+                const score = parseInt(parts[0]?.trim() || "50");
+                const cat = parts[1]?.trim() || "UNKNOWN";
+                const why = parts[2]?.trim();
+                const how = parts[3]?.trim();
+                const what = parts[4]?.trim();
+                const roast = parts[5]?.trim();
+                const extendedRoast = parts[6]?.trim();
+
+                // 3 Strikes Logic
+                if(score < 35) {
+                    delusionCount++;
+                    localStorage.setItem('delusionCount', delusionCount);
+                    if(delusionCount >= 3) {
+                        document.getElementById('shame-screen').style.display = 'flex';
+                        loader.style.display = 'none';
+                        localStorage.setItem('delusionCount', 0);
+                        sounds.fail.play();
+                        return;
+                    }
+                }
+
+                // Update UI
+                const fill = document.getElementById('meterFill');
+                const scoreTxt = document.getElementById('scoreValue');
+                let colorVar = '--text-primary';
+                let memeType = 'mid';
+                
+                const roastCard = document.getElementById('roastCard');
+                const roastLabel = document.getElementById('roastLabel');
+                roastCard.style.display = 'block';
+                document.getElementById('roastText').innerText = roast;
+                document.getElementById('extendedRoastText').innerText = extendedRoast;
+
+                if(score < 40) {
+                    colorVar = '--accent-red';
+                    memeType = 'low';
+                    roastCard.style.borderColor = 'var(--accent-red)';
+                    roastCard.style.background = 'rgba(255, 59, 92, 0.08)';
+                    roastLabel.innerHTML = '<i class="fa-solid fa-fire"></i> BRUTAL ROAST';
+                    roastLabel.style.color = 'var(--accent-red)';
+                    roastCard.style.animation = 'shake 0.6s ease';
+                    sounds.fail.play(); // Play failure sound
+                } else if (score < 75) {
+                    colorVar = '--accent-orange';
+                    memeType = 'mid';
+                    roastCard.style.borderColor = 'var(--accent-orange)';
+                    roastCard.style.background = 'rgba(255, 170, 0, 0.08)';
+                    roastLabel.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> REALITY CHECK';
+                    roastLabel.style.color = 'var(--accent-orange)';
+                    roastCard.style.animation = 'none';
+                    sounds.success.play(); // Play success/neutral sound
+                } else {
+                    colorVar = '--accent-green';
+                    memeType = 'high';
+                    roastCard.style.borderColor = 'var(--accent-green)';
+                    roastCard.style.background = 'rgba(0, 255, 136, 0.08)';
+                    roastLabel.innerHTML = '<i class="fa-solid fa-check-circle"></i> HUMBLE PIE';
+                    roastLabel.style.color = 'var(--accent-green)';
+                    roastCard.style.animation = 'none';
+                    sounds.success.play(); // Play success sound
+                }
+
+                scoreTxt.innerText = score;
+                scoreTxt.style.color = `var(${colorVar})`;
+                fill.style.width = score + "%";
+                fill.style.backgroundColor = `var(${colorVar})`;
+                fill.style.boxShadow = `0 0 30px var(${colorVar})`;
+                
+                const vTag = document.getElementById('verdictTag');
+                vTag.innerText = cat;
+                vTag.style.borderColor = `var(${colorVar})`;
+                vTag.style.color = `var(${colorVar})`;
+
+                document.getElementById('whyText').innerText = why;
+                document.getElementById('howText').innerText = how;
+                document.getElementById('whatText').innerText = what;
+                
+                // Force load meme logic
+                document.getElementById('memeImg').src = getMeme(memeType);
+
+                loader.style.display = 'none';
+                document.getElementById('results').style.display = 'block';
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+
+            } catch (e) {
+                clearInterval(interval);
+                loader.style.display = 'none';
+                sounds.analyze.pause();
+                alert("Server overloaded. Try again!");
+            }
+        });
+
+        // --- 6. CURSOR ANIMATION ---
+        const dot = document.querySelector('.cursor-dot');
+        const ring = document.querySelector('.cursor-ring');
+        
+        window.addEventListener('mousemove', (e) => {
+            dot.style.left = `${e.clientX}px`;
+            dot.style.top = `${e.clientY}px`;
+            setTimeout(() => {
+                ring.style.left = `${e.clientX}px`;
+                ring.style.top = `${e.clientY}px`;
+            }, 50);
+        });
+
+        document.querySelectorAll('button, input, a').forEach(el => {
+            el.addEventListener('mouseenter', () => ring.style.transform = 'translate(-50%, -50%) scale(1.5)');
+            el.addEventListener('mouseleave', () => ring.style.transform = 'translate(-50%, -50%) scale(1)');
+        });
+
+        // Sticky Nav
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if(window.scrollY > 100) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+    </script>
+</body>
+</html>
